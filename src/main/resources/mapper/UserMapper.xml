@@ -2,31 +2,101 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.project.platform.mapper.UserMapper">
 
-<!--    插入语句-->
+    <!-- 分页查询用户列表：修复关键字 + 复用查询条件 -->
+    <select id="queryPage" resultType="com.project.platform.entity.User">
+        select  `user`.*
+        from  `user`
+        <include refid="queryConditions" />  <!-- 引入通用查询条件 -->
+        order by `user`.id desc              <!-- 按ID倒序 -->
+        limit  #{offset},#{pageSize}         <!-- 分页：offset=起始位置，pageSize=每页条数 -->
+    </select>
+
+    <!-- 查询符合条件的用户总数：和分页共用条件，保证总数准确 -->
+    <select id="queryCount" resultType="int">
+        SELECT count(`user`.id) from `user`
+        <include refid="queryConditions" />  <!-- 复用相同的查询条件，避免总数和列表筛选不一致 -->
+    </select>
+
+    <!-- 通用查询条件：修复判断字段 + 优化status查询逻辑 -->
+    <sql id="queryConditions">
+        <where>
+            <!-- 用户名模糊查询：仅当username非空时拼接条件 -->
+            <if test="query.username!=null and query.username.trim() !=''">
+                and `user`.username Like concat('%',#{query.username},'%')
+            </if>
+            <!-- 手机号模糊查询：修复判断字段为query.tel -->
+            <if test="query.tel!=null and query.tel.trim() !=''">
+                and `user`.tel Like concat('%',#{query.tel},'%')
+            </if>
+            <!-- 状态精确查询：修复判断字段 + 改用=匹配 -->
+            <if test="query.status!=null and query.status.trim() !=''">
+                and `user`.status = #{query.status}
+            </if>
+        </where>
+    </sql>
+
+    <!--    插入语句：修复拼写错误 + SQL 拼接语法错误-->
     <insert id="insert" parameterType="com.project.platform.entity.User" useGeneratedKeys="true" keyProperty="id">
-         INSERT INTO user
-         <trim prefix="(" suffix=")(" suffixOverrides=",">
-             <if test="username !=null">username,</if>
-             <if test="password !=null">password,</if>
-             <if test="nickname !=null">nickname,</if>
-             <if test="avaterUrl !=null">avater_url,</if>
-             <if test="tel !=null">tel,</if>
-             <if test="email !=null">email,</if>
-             <if test="status !=null">status,</if>
-             <if test="createTime !=null">create_time,</if>
-         </trim>
-            VALUES
-            <trim prefix="(" suffix=")" suffixOverrides=",">
-                <if test="username != null">#{username},</if>
-                <if test="password != null">#{password},</if>
-                <if test="nickname != null">#{nickname},</if>
-                <if test="avatarUrl != null">#{avatarUrl},</if>
-                <if test="tel != null">#{tel},</if>
-                <if test="email != null">#{email},</if>
-                <if test="status != null">#{status},</if>
-                <if test="createTime != null">#{createTime},</if>
+        INSERT INTO user
+        <trim prefix="(" suffix=")" suffixOverrides=","> <!-- 修复：suffix 从 )( 改为 ) -->
+            <if test="username !=null">username,</if>
+            <if test="password !=null">password,</if>
+            <if test="nickname !=null">nickname,</if>
+            <if test="avatarUrl !=null">avatar_url,</if> <!-- 修复：avaterUrl 改为 avatarUrl -->
+            <if test="tel !=null">tel,</if>
+            <if test="email !=null">email,</if>
+            <if test="status !=null">status,</if>
+            <if test="createTime !=null">create_time,</if>
+        </trim>
+        VALUES
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="username != null">#{username},</if>
+            <if test="password != null">#{password},</if>
+            <if test="nickname != null">#{nickname},</if>
+            <if test="avatarUrl != null">#{avatarUrl},</if>
+            <if test="tel != null">#{tel},</if>
+            <if test="email != null">#{email},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createTime != null">#{createTime},</if>
         </trim>
     </insert>
 
+    <!--    更新语句：修复拼写错误 + SQL 拼接语法错误-->
+        <update id="updateById" parameterType="com.project.platform.entity.User">
+            UPDATE user
+            <set>
+                <if test="username != null">
+                    username = #{username},
+                </if>
+                <if test="password != null">
+                    password = #{password},
+                </if>
+                <if test="nickname != null">
+                    nickname = #{nickname},
+                </if>
+                <if test="avatarUrl != null">
+                    avatar_url = #{avatarUrl},
+                </if>
+                <if test="tel != null">
+                    tel = #{tel},
+                </if>
+                <if test="email != null">
+                    email = #{email},
+                </if>
+                <if test="status != null">
+                    status = #{status}
+                </if>
+            </set>
+            WHERE id = #{id}
+        </update>
+    
+    <!-- 删除-->
+    <delete id="removeByIds">
+        DELETE  from user
+        where id in
+        <foreach item="id" collection="list" open="(" close=")" separator=",">
+            #{id}
+        </foreach>
+    </delete>
 
 </mapper>

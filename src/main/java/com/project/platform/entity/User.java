@@ -1,8 +1,10 @@
 package com.project.platform.entity;
 
+import java.time.LocalDateTime;
+
 public class User {
     // 用户唯一标识ID
-    private String id;
+    private Integer id;
     // 用户名（登录账号）
     private String username;
     // 密码（注意：实际项目中不应明文存储密码，应存储加密后的哈希值）
@@ -10,7 +12,7 @@ public class User {
     // 用户昵称（显示名称）
     private String nickname;
     // 用户头像URL
-    private String avatar_url;
+    private String avatarUrl;
     // 手机号码
     private String tel;
     // 电子邮箱
@@ -18,13 +20,13 @@ public class User {
     // 用户状态
     private String status;
     // 创建时间（记录用户账号的创建时间）
-    private String create_time;
+    private LocalDateTime createTime;
 
-    public String getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(String id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -52,12 +54,12 @@ public class User {
         this.nickname = nickname;
     }
 
-    public String getAvatar_url() {
-        return avatar_url;
+    public String getAvatarUrl() {
+        return avatarUrl;
     }
 
-    public void setAvatar_url(String avatar_url) {
-        this.avatar_url = avatar_url;
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
     }
 
     public String getTel() {
@@ -84,11 +86,11 @@ public class User {
         this.status = status;
     }
 
-    public String getCreate_time() {
-        return create_time;
+    public LocalDateTime getCreateTime() {
+        return createTime;
     }
 
-    public void setCreate_time(String create_time) {
-        this.create_time = create_time;
+    public void setCreateTime(LocalDateTime createTime) {
+        this.createTime = createTime;
     }
 }

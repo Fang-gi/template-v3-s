@@ -16,11 +16,18 @@
           </el-icon>
           <span>首页</span>
         </el-menu-item>
-        <el-menu-item index="/admin/admin">
+        <el-menu-item index="/admin/admin" v-if="currentUser.type==='ADMIN'">
           <el-icon>
             <User/>
           </el-icon>
           <span>管理员管理</span>
+        </el-menu-item>
+
+        <el-menu-item index="/admin/user" v-if="currentUser.type==='ADMIN'">
+          <el-icon>
+            <User />
+          </el-icon>
+          <span>普通用户</span>
         </el-menu-item>
       </el-menu>
     </el-aside>
