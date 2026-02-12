@@ -130,6 +130,9 @@ public class UserServicelmpl implements UserService {
 
        chack(entity);
        entity.setCreateTime(LocalDateTime.now());
+        if (entity.getPassword() == null) {
+            entity.setPassword(resetPassword);
+        }
        userMapper.insert(entity);
 
     }
